@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Ticket - Airline Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/book_ticket.js') }}"></script>
+    <style>
+        #price-display { margin-top: 10px; font-weight: bold; color: #ffafbd; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="{{ url_for('static', filename='images/img.png') }}" alt="Airline Logo" class="logo">
+        <h1>Book a Ticket</h1>
+        <div class="flash-messages">
+            {% for message in get_flashed_messages() %}
+                <p class="{{ 'success' if 'success' in message else '' }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+        <form method="POST" id="book-ticket-form">
+            <label>Name: <input type="text" name="name" required></label>
+            <label>Age: <input type="number" name="age" min="1" max="120" required></label>
+            <label>Gender: <select name="gender" required>
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+                <option value="O">Other</option>
+            </select></label>
+            <label>Email: <input type="email" name="email" required></label>
+            <label>Phone: <input type="text" name="phone" required></label>
+            <label>Address: <textarea name="address" required></textarea></label>
+            <label>Flight: <select name="flight_id" id="flight-select" required>
+                {% for flight in flights %}
+                    <option value="{{ flight[0] }}" data-price="{{ flight[4] }}">
+                        {{ flight[0] }}: {{ flight[1] }} to {{ flight[2] }} on {{ flight[3] }} (Seats: {{ flight[5] }})
+                    </option>
+                {% endfor %}
+            </select></label>
+            <select name="class" id="class-select" required>
+                <option value="Economy">Economy</option>
+                <option value="Business">Business</option>
+                <option value="First">First</option>
+            </select>
+            <div id="price-display">Price: Select a flight and class</div>
+            <input type="submit" value="Book" disabled>
+        </form>
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="/user">View Tickets</a> | <a href="/logout">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Airline Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    <style>
+        body {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <img src="{{ url_for('static', filename='images/img.png') }}" alt="Airline Logo" class="logo">
+        <h1>Login</h1>
+        <div class="flash-messages">
+            {% for message in get_flashed_messages() %}
+                <p class="{{ 'success' if 'success' in message else '' }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+        <form method="POST" action="/login"> <!-- Changed from "/" to "/login" -->
+            <label>Login as: <select name="role" required>
+                <option value="Admin">Admin</option>
+                <option value="User">User</option>
+            </select></label>
+            <label>Username: <input type="text" name="username" required></label>
+            <label>Password: <input type="password" name="password" required></label>
+            <input type="submit" value="Login">
+        </form>
+    </div>
+</body>
+</html>

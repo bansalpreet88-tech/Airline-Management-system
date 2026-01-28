@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - Airline Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+    <style>
+        .section { margin: 20px 0; padding: 20px; background: #2a2a40; border-radius: 5px; }
+        .flex-container { display: flex; flex-wrap: wrap; gap: 20px; }
+        .flex-item { flex: 1; min-width: 300px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="{{ url_for('static', filename='images/img.png') }}" alt="Airline Logo" class="logo">
+        <h1>Admin Dashboard</h1>
+        <div class="flash-messages">
+            {% for message in get_flashed_messages() %}
+                <p class="{{ 'success' if 'success' in message else '' }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="flex-container">
+            <div class="flex-item section">
+                <h2>Add Flight</h2>
+                <form method="POST" action="/add_flight">
+                    <label>Flight ID: <input type="text" name="flight_id" required></label>
+                    <label>Date: <input type="date" name="scheduled_date" required></label>
+                    <label>Source: <input type="text" name="source" required></label>
+                    <label>Destination: <input type="text" name="destination" required></label>
+                    <label>Price: <input type="number" name="price" step="0.01" min="0" required></label> <!-- New -->
+                    <label>Departure: <input type="time" name="departure_time"></label>
+                    <label>Arrival: <input type="time" name="arrival_time"></label>
+                    <label>Capacity: <input type="number" name="capacity"></label>
+                    <label>Plane Type: <input type="text" name="plane_type"></label>
+                    <label>Crew Count: <input type="number" name="crew_count"></label>
+                    <input type="submit" value="Add Flight">
+                </form>
+            </div>
+
+            <div class="flex-item section">
+                <h2>Manage Flights</h2>
+                <table>
+                    <tr><th>Flight ID</th><th>Date</th><th>Route</th><th>Status</th><th>Action</th></tr>
+                    {% for flight in flights %}
+                        <tr>
+                            <td>{{ flight[0] }}</td>
+                            <td>{{ flight[1] }}</td>
+                            <td>{{ flight[2] }} → {{ flight[3] }}</td>
+                            <td>
+                                <form method="POST" action="/admin" style="display: inline;">
+                                    <input type="hidden" name="action" value="update_status">
+                                    <input type="hidden" name="flight_id" value="{{ flight[0] }}">
+                                    <select name="flight_status" onchange="this.form.submit()">
+                                        <option value="OnTime" {% if flight[6] == 'OnTime' %}selected{% endif %}>OnTime</option>
+                                        <option value="Delayed" {% if flight[6] == 'Delayed' %}selected{% endif %}>Delayed</option>
+                                        <option value="Cancelled" {% if flight[6] == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td><a href="/delete_flight/{{ flight[0] }}">Delete</a></td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+
+        <div class="flex-container">
+            <div class="flex-item section">
+                <h2>Add Employee</h2>
+                <form method="POST" action="/add_employee" id="add-employee-form">
+                    <label>Emp ID: <input type="text" name="emp_id" required></label>
+                    <label>Name: <input type="text" name="name" required></label>
+                    <label>Role: <select name="role" required>
+                        <option value="Pilot">Pilot</option>
+                        <option value="CoPilot">CoPilot</option>
+                        <option value="AirHostess">AirHostess</option>
+                        <option value="Marshall">Marshall</option>
+                    </select></label>
+                    <label>Email: <input type="email" name="email" required></label>
+                    <label>Phone: <input type="text" name="phone_no" required></label>
+                    <label>Salary: <input type="number" name="salary" step="0.01" required></label>
+                    <input type="submit" value="Add Employee" disabled>
+                </form>
+            </div>
+
+            <div class="flex-item section">
+                <h2>Employees</h2>
+                <table>
+                    <tr><th>Emp ID</th><th>Name</th><th>Role</th><th>Email</th><th>Action</th></tr>
+                    {% for emp in employees %}
+                        <tr><td>{{ emp[0] }}</td><td>{{ emp[1] }}</td><td>{{ emp[2] }}</td><td>{{ emp[3] }}</td><td><a href="/delete_employee/{{ emp[0] }}">Delete</a></td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+
+        <div class="flex-container">
+            <div class="flex-item section">
+                <h2>Assign Crew</h2>
+                <form method="POST" action="/assign_crew" id="assign-crew-form">
+                    <label>Flight ID: <input type="text" name="flight_id" required></label>
+                    <label>Emp ID: <input type="text" name="emp_id" required></label>
+                    <label>Role: <select name="role" required>
+                        <option value="Pilot">Pilot</option>
+                        <option value="CoPilot">CoPilot</option>
+                        <option value="AirHostess">AirHostess</option>
+                        <option value="Marshall">Marshall</option>
+                    </select></label>
+                    <label>Shift Hours: <input type="number" name="shift_hours" value="8"></label>
+                    <input type="submit" value="Assign Crew" disabled>
+                </form>
+            </div>
+
+            <div class="flex-item section">
+                <h2>Flight Crew</h2>
+                <table>
+                    <tr><th>Flight ID</th><th>Emp ID</th><th>Role</th><th>Shift Hours</th><th>Action</th></tr>
+                    {% for crew in flight_crew %}
+                        <tr><td>{{ crew[0] }}</td><td>{{ crew[1] }}</td><td>{{ crew[2] }}</td><td>{{ crew[3] }}</td><td><a href="/delete_crew/{{ crew[0] }}/{{ crew[1] }}">Delete</a></td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>View Passengers</h2>
+            <form method="POST" action="/admin">
+                <input type="hidden" name="action" value="view_passengers">
+                <label>Flight: <select name="flight_id" required>
+                    {% for flight in flights %}
+                        <option value="{{ flight[0] }}" {% if flight[0] == selected_flight %}selected{% endif %}>
+                            {{ flight[0] }}: {{ flight[1] }} to {{ flight[2] }} on {{ flight[3] }}
+                        </option>
+                    {% endfor %}
+                </select></label>
+                <input type="submit" value="View Passengers">
+            </form>
+            {% if passengers %}
+                <h3>Passengers on {{ selected_flight }}</h3>
+                <table>
+                    <tr><th>PNR</th><th>Name</th></tr>
+                    {% for passenger in passengers %}
+                        <tr><td>{{ passenger[0] }}</td><td>{{ passenger[1] }}</td></tr>
+                    {% endfor %}
+                </table>
+            {% endif %}
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Dashboard - Airline Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/user.js') }}"></script>
+</head>
+<body>
+    <div class="container">
+        <img src="{{ url_for('static', filename='images/img.png') }}" alt="Airline Logo" class="logo">
+        <h1>Welcome, {{ username }}!</h1>
+        <div class="flash-messages">
+            {% for message in get_flashed_messages() %}
+                <p class="{{ 'success' if 'success' in message else '' }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+        <h2>Your Tickets</h2>
+        <table>
+            <tr><th>Ticket ID</th><th>PNR</th><th>Flight ID</th><th>Seat</th><th>Date</th><th>Class</th><th>Price</th><th>Action</th></tr>
+            {% for ticket in tickets %}
+    <tr>
+        <td>{{ ticket[0] }}</td><td>{{ ticket[1] }}</td><td>{{ ticket[2] }}</td><td>{{ ticket[3] }}</td><td>{{ ticket[4] }}</td><td>{{ ticket[5] }}</td><td>{{ ticket[6] }}</td>
+        <td><a href="/cancel_ticket/{{ ticket[0] }}" onclick="return confirm('Cancel this ticket?')">Cancel</a></td>
+    </tr>
+{% endfor %}
+        </table>
+        <h2>Flight Status Dashboard</h2>
+        <button id="refresh-status">Refresh Status</button>
+        <table id="flight-status-table">
+            <tr><th>Flight ID</th><th>Source</th><th>Destination</th><th>Date</th><th>Status</th></tr>
+            <tbody>
+            {% for flight in flight_status %}
+                <tr>
+                    <td>{{ flight[0] }}</td><td>{{ flight[1] }}</td><td>{{ flight[2] }}</td><td>{{ flight[3] }}</td>
+                    <td class="flight-status-{{ flight[4]|lower }}">{{ flight[4] }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="/book_ticket">Book Ticket</a> | <a href="/logout">Logout</a>
+        </div>
+    </div>
+</body>
+</html>
